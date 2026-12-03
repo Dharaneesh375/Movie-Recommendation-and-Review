@@ -1,6 +1,6 @@
 import { ObjectId } from "mongodb";
-import { databaseIsConfigured, getDatabase } from "./lib/db.js";
-import { createToken, hashPassword, readToken, verifyPassword } from "./lib/security.js";
+import { databaseIsConfigured, getDatabase } from "../lib/db.js";
+import { createToken, hashPassword, readToken, verifyPassword } from "../lib/security.js";
 
 function reply(res, status, payload) {
   res.status(status).setHeader("Content-Type", "application/json; charset=utf-8");
