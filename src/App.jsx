@@ -1,122 +1,118 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect, useMemo, useState } from "react";
+import "./App.css";
 
-function App() {
-  const [count, setCount] = useState(0)
-
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+const BASE = "https://image.tmdb.org/t/p/";
+const SAMPLE = [
+  { id: 550, title: "Fight Club", year: "1999", rating: 8.4, genres: ["Drama", "Thriller"], poster: "/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg", backdrop: "/hZkgoQYus5vegHoetLkCJzb17zJ.jpg", overview: "An insomniac office worker and a devil-may-care soap maker form an underground fight club that evolves into something much more." },
+  { id: 157336, title: "Interstellar", year: "2014", rating: 8.7, genres: ["Sci-Fi", "Adventure", "Drama"], poster: "/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg", backdrop: "/xJHokMbljvjADYdit5fK5VQsXEG.jpg", overview: "A team of explorers travel beyond this galaxy to discover whether mankind has a future among the stars." },
+  { id: 27205, title: "Inception", year: "2010", rating: 8.4, genres: ["Action", "Sci-Fi", "Thriller"], poster: "/oYuLEt3zVCKq57qu2F8dT7NIa6f.jpg", backdrop: "/s3TBrRGB1iav7gFOCNx3H31MoES.jpg", overview: "A thief who steals corporate secrets through dream-sharing technology is given the inverse task of planting an idea." },
+  { id: 693134, title: "Dune: Part Two", year: "2024", rating: 8.2, genres: ["Sci-Fi", "Adventure"], poster: "/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg", backdrop: "/xOMo8BRK7PfcJv9JCnx7s5hj0PX.jpg", overview: "Paul Atreides unites with Chani and the Fremen while seeking revenge against the conspirators who destroyed his family." },
+  { id: 496243, title: "Parasite", year: "2019", rating: 8.5, genres: ["Thriller", "Drama", "Comedy"], poster: "/7IiTTgloJzvGI1TAYymCfbfl3vT.jpg", backdrop: "/TU9NIjwzjoKPwQHoHshkFcQUCG.jpg", overview: "Greed and class discrimination threaten the newly formed symbiotic relationship between a wealthy family and a poor one." },
+  { id: 872585, title: "Oppenheimer", year: "2023", rating: 8.1, genres: ["Drama", "History"], poster: "/ptpr0kGAckfQkJeJIt8st5dglvd.jpg", backdrop: "/fm6KqXpk3M2HVveHwCrBSSBaO0V.jpg", overview: "The story of J. Robert Oppenheimer and his role in the development of the atomic bomb." },
+  { id: 238, title: "The Godfather", year: "1972", rating: 8.7, genres: ["Drama", "Crime"], poster: "/3bhkrj58Vtu7enYsRolD1fZdja1.jpg", backdrop: "/tmU7GeKVybMWFButWEGl2M4GeiP.jpg", overview: "The aging patriarch of an organized crime dynasty transfers control to his reluctant son." },
+  { id: 299534, title: "Avengers: Endgame", year: "2019", rating: 8.2, genres: ["Adventure", "Sci-Fi", "Action"], poster: "/or06FN3Dka5tukK1e9sl16pB3iy.jpg", backdrop: "/7RyHsO4yDXtBv1zUU3mTpHeQ0d5.jpg", overview: "The remaining Avengers assemble once more to reverse the damage caused by Thanos." },
+  { id: 11, title: "Star Wars", year: "1977", rating: 8.2, genres: ["Adventure", "Sci-Fi", "Action"], poster: "/6FfCtAuVAW8XJjZ7eWeLibRLWTw.jpg", backdrop: "/zqkmTXzjkAgXmEWLRsY4UpTWCeo.jpg", overview: "Luke Skywalker joins forces with a Jedi Knight, a cocky pilot and two droids to save the galaxy." },
+  { id: 424, title: "Schindler's List", year: "1993", rating: 8.6, genres: ["Drama", "History"], poster: "/sF1U4EUQS8YHUYjNl3pMGNIQyr0.jpg", backdrop: "/loRmRzQXZeqG78TqZuyvSlEQfZb.jpg", overview: "The true story of a businessman who saved the lives of more than a thousand refugees during the Holocaust." },
+  { id: 704239, title: "The Beekeeper", year: "2024", rating: 6.3, genres: ["Action", "Thriller"], poster: "/A7EByudX0eOz3icpRjxO8N2V6c8.jpg", backdrop: "/oBIQDKcqNxKckjugtmzpIIOgoc4.jpg", overview: "One man's brutal campaign for vengeance takes on national stakes after a secretive organization is revealed." },
+  { id: 638507, title: "How to Train Your Dragon", year: "2025", rating: 7.9, genres: ["Adventure", "Family", "Fantasy"], poster: "/q5pXRYTycaeW6dEgsCrd4mYPmxM.jpg", backdrop: "/7HqLLVjdjhXS0Qoz1SgZofhkIpE.jpg", overview: "On the rugged isle of Berk, a young Viking defies tradition when he befriends a dragon." },
+];
+const GENRES = [{id:"all",label:"All films"},{id:"28",label:"Action"},{id:"18",label:"Drama"},{id:"878",label:"Sci-Fi"},{id:"53",label:"Thriller"},{id:"35",label:"Comedy"},{id:"12",label:"Adventure"},{id:"27",label:"Horror"},{id:"10749",label:"Romance"},{id:"16",label:"Animation"},{id:"80",label:"Crime"}];
+const PREFS = {Action:28,Adventure:12,Animation:16,Comedy:35,Crime:80,Drama:18,Fantasy:14,Horror:27,Romance:10749,"Sci-Fi":878,Thriller:53,History:36,Family:10751};
+const DEMO_REVIEWS = [
+  {username:"filmgrain",rating:10,title:"A film that stays with you",content:"Every frame feels intentional. The performances, pacing and sound design come together into something genuinely unforgettable.",createdAt:"2 days ago"},
+  {username:"cinemaddict",rating:9,title:"Worth every minute",content:"A brilliant experience. I caught details on a second watch that made me appreciate the writing even more.",createdAt:"1 week ago"}
+];
+function Icon({name,size=18}) {
+  const p = {
+    search:<><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></>,
+    bookmark:<path d="M6 4.8A1.8 1.8 0 0 1 7.8 3h8.4A1.8 1.8 0 0 1 18 4.8V21l-6-4-6 4z"/>,
+    star:<path d="m12 2.7 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z"/>,
+    play:<path d="m8 5 11 7-11 7z"/>,
+    close:<><path d="m18 6-12 12M6 6l12 12"/></>,
+    menu:<><path d="M4 6h16M4 12h16M4 18h16"/></>,
+    arrow:<><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></>,
+    user:<><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></>,
+    filter:<><path d="M4 6h16M7 12h10m-7 6h4"/></>,
+    check:<path d="m5 12 4 4L19 6"/>,
+    spark:<><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/><path d="m19 14 1.1 2.4L22 17l-1.9.6L19 20l-.9-2.4L16 17l2.1-.6z"/></>,
+    heart:<path d="M20.8 8.8c0 5.2-8.8 10.2-8.8 10.2S3.2 14 3.2 8.8A4.6 4.6 0 0 1 12 6.4a4.6 4.6 0 0 1 8.8 2.4Z"/>,
+    clock:<><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></>,
+    plus:<><path d="M12 5v14M5 12h14"/></>,
+    film:<><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4m-4 6h4m10-6h4m-4 6h4"/></>,
+    settings:<><circle cx="12" cy="12" r="3"/><path d="M19 13.5 21 15l-2 3-2.5-.8-1.5.8-.5 2.5h-4L10 18l-1.5-.8L6 18l-2-3 2-1.5v-2L4 10l2-3 2.5.8L10 7l.5-2.5h4L15 7l1.5.8L19 7l2 3-2 1.5z"/></>
+  };
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{p[name] || p.film}</svg>;
 }
+const poster = (path,width="w500") => path ? BASE + width + path : "";
+const backdrop = (path) => path ? BASE + "original" + path : "";
+function normalize(m) { return {id:m.id,title:m.title||m.name||"Untitled",year:String(m.release_date||"").slice(0,4),rating:Number(m.vote_average||0),genres:(m.genres||[]).map(g=>g.name),runtime:m.runtime?Math.floor(m.runtime/60)+"h "+(m.runtime%60)+"m":"",poster:m.poster_path,backdrop:m.backdrop_path,overview:m.overview||"No synopsis is available yet."}; }
+async function api(path,options={}) {
+  const token=localStorage.getItem("cinescope_token");
+  const response=await fetch("/api/"+path.replace(/^\/+/,""),{...options,headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{}),...(options.headers||{})}});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok) throw new Error(data.error||"Request failed.");
+  return data;
+}
+function MovieCard({movie,onOpen,saved,onSave}) {
+  return <article className="movie-card"><button className="poster-button" onClick={()=>onOpen(movie)} aria-label={"View "+movie.title}><div className="poster-wrap">{movie.poster?<img src={poster(movie.poster)} alt={movie.title+" poster"} loading="lazy"/>:<div className="poster-placeholder"><Icon name="film" size={30}/><span>{movie.title}</span></div>}<span className="poster-rating"><Icon name="star" size={12}/>{movie.rating?movie.rating.toFixed(1):"NR"}</span><span className="poster-quick">View details <Icon name="arrow" size={13}/></span></div></button><div className="movie-info"><div className="movie-title-line"><button className="movie-title" onClick={()=>onOpen(movie)}>{movie.title}</button><button className={"save-icon "+(saved?"is-saved":"")} onClick={()=>onSave(movie)} aria-label={saved?"Remove from watchlist":"Add to watchlist"}><Icon name="bookmark" size={16}/></button></div><div className="movie-meta"><span>{movie.year||"—"}</span><span className="meta-dot"/><span>{movie.genres?.[0]||"Movie"}</span></div></div></article>;
+}
+function AuthModal({mode,onClose,onMode,onSuccess}) {
+  const [form,setForm]=useState({username:"",email:"",password:""});
+  const [error,setError]=useState(""); const [busy,setBusy]=useState(false);
+  async function submit(e){e.preventDefault();setBusy(true);setError("");try{const data=await api("auth/"+mode,{method:"POST",body:JSON.stringify(form)});onSuccess(data);onClose();}catch(err){setError(err.message);}finally{setBusy(false);}}
+  return <div className="modal-backdrop" onMouseDown={e=>e.target===e.currentTarget&&onClose()}><section className="auth-modal" role="dialog" aria-modal="true"><button className="modal-close" onClick={onClose}><Icon name="close"/></button><div className="auth-mark"><Icon name="film" size={25}/></div><span className="eyebrow">YOUR SEAT IS WAITING</span><h2>{mode==="login"?"Welcome back.":"Join the conversation."}</h2><p className="muted">{mode==="login"?"Sign in to pick up where you left off.":"Create an account to save films and share your take."}</p><form className="auth-form" onSubmit={submit}>{mode==="register"&&<label>Username<input required minLength="3" maxLength="24" value={form.username} onChange={e=>setForm({...form,username:e.target.value})} placeholder="cinephile_01"/></label>}<label>Email address<input required type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} placeholder="you@example.com"/></label><label>Password<input required type="password" minLength="8" value={form.password} onChange={e=>setForm({...form,password:e.target.value})} placeholder="At least 8 characters"/></label>{error&&<p className="form-error">{error}</p>}<button className="button button-primary button-full" disabled={busy}>{busy?"Please wait…":mode==="login"?"Sign in":"Create account"} <Icon name="arrow" size={16}/></button></form><p className="auth-switch">{mode==="login"?"New around here?":"Already have an account?"} <button onClick={()=>onMode(mode==="login"?"register":"login")}>{mode==="login"?"Create an account":"Sign in"}</button></p></section></div>;
+}
+function MovieModal({movie,onClose,onSave,saved,user,onAuth}) {
+  const [details,setDetails]=useState(null); const [reviews,setReviews]=useState(DEMO_REVIEWS);
+  const [rating,setRating]=useState(8); const [title,setTitle]=useState(""); const [content,setContent]=useState(""); const [spoilers,setSpoilers]=useState(false); const [error,setError]=useState(""); const [busy,setBusy]=useState(false);
+  useEffect(()=>{let live=true;api("movies/"+movie.id).then(data=>{if(live){setDetails(data);setReviews(data.reviews?.length?data.reviews:DEMO_REVIEWS);}}).catch(()=>{});return()=>{live=false;};},[movie.id]);
+  const full=details?.movie?normalize(details.movie):movie;
+  const trailer=details?.movie?.videos?.results?.find(v=>v.site==="YouTube"&&v.type==="Trailer");
+  async function publish(e){e.preventDefault();if(!user){onAuth();return;}setBusy(true);setError("");try{const data=await api("reviews",{method:"POST",body:JSON.stringify({movieId:movie.id,movieTitle:movie.title,moviePoster:movie.poster,rating,title,content,containsSpoilers:spoilers})});setReviews(old=>[data.review,...old.filter(r=>r.username!==user.username)]);setTitle("");setContent("");setSpoilers(false);}catch(err){setError(err.message);}finally{setBusy(false);}}
+  return <div className="modal-backdrop detail-backdrop" onMouseDown={e=>e.target===e.currentTarget&&onClose()}><section className="detail-modal" role="dialog" aria-modal="true"><div className="detail-hero" style={{backgroundImage:"linear-gradient(90deg,rgba(13,13,16,.97) 3%,rgba(13,13,16,.76) 52%,rgba(13,13,16,.25)),linear-gradient(0deg,#111115 0%,transparent 60%),url('"+(backdrop(full.backdrop)||poster(full.poster,"w780"))+"')"}}><button className="modal-close detail-close" onClick={onClose}><Icon name="close"/></button><div className="detail-hero-content"><span className="eyebrow">THE BIG SCREEN, CLOSER</span><h2>{full.title}</h2><div className="detail-meta"><span>{full.year||"Release date TBA"}</span>{full.runtime&&<><span>·</span><span>{full.runtime}</span></>}<span>·</span><span>{full.genres.join(" / ")||"Feature film"}</span></div><p className="detail-overview">{full.overview}</p><div className="detail-actions"><button className="button button-primary" onClick={()=>onSave(movie)}><Icon name="bookmark" size={16}/>{saved?"In watchlist":"Add to watchlist"}</button>{trailer&&<a className="button button-ghost" href={"https://www.youtube.com/watch?v="+trailer.key} target="_blank" rel="noreferrer"><Icon name="play" size={15}/> Watch trailer</a>}</div></div><div className="detail-score"><Icon name="star" size={18}/><strong>{full.rating?full.rating.toFixed(1):"—"}</strong><span>TMDB SCORE</span>{details?.communityRating&&<small>{details.communityRating.average.toFixed(1)} community · {details.communityRating.count} reviews</small>}</div></div><div className="detail-body"><div className="detail-main"><div className="section-heading compact"><div><span className="eyebrow">THE CROWD HAS A TAKE</span><h3>Community reviews <span className="count-pill">{reviews.length}</span></h3></div></div><div className="review-list">{reviews.map((r,i)=><article className="review-card" key={r._id||r.username+"-"+i}><div className="review-top"><div className="avatar">{(r.username||"C").slice(0,1).toUpperCase()}</div><div className="review-author"><strong>{r.username||"cinephile"}</strong><span>{r.createdAt?new Date(r.createdAt).toLocaleDateString(): "Community member"}</span></div><span className="review-rating"><Icon name="star" size={13}/> {r.rating}/10</span></div>{r.title&&<h4>{r.title}</h4>}<p>{r.content}</p>{r.containsSpoilers&&<span className="spoiler-label">Contains spoilers</span>}</article>)}</div><div className="write-review"><div className="section-heading compact"><div><span className="eyebrow">YOUR TWO CENTS</span><h3>Write a review</h3></div></div>{!user?<div className="signin-prompt"><p>Sign in to rate this film and share your thoughts with the community.</p><button className="button button-outline" onClick={onAuth}>Sign in to review <Icon name="arrow" size={15}/></button></div>:<form className="review-form" onSubmit={publish}><label>Your rating <div className="rating-picker">{Array.from({length:10},(_,i)=><button type="button" key={i} className={rating>=i+1?"active":""} onClick={()=>setRating(i+1)}>{i+1}</button>)}</div></label><label>Review headline<input maxLength="100" value={title} onChange={e=>setTitle(e.target.value)} placeholder="Give your review a title"/></label><label>Your review<textarea required minLength="20" maxLength="2000" rows="4" value={content} onChange={e=>setContent(e.target.value)} placeholder="What did you think? Keep it thoughtful…"/></label><label className="checkbox-label"><input type="checkbox" checked={spoilers} onChange={e=>setSpoilers(e.target.checked)}/> This review contains spoilers</label>{error&&<p className="form-error">{error}</p>}<button className="button button-primary" disabled={busy}>{busy?"Publishing…":"Publish review"} <Icon name="arrow" size={15}/></button></form>}</div></div><aside className="detail-aside"><div className="aside-poster">{full.poster&&<img src={poster(full.poster)} alt=""/>}</div><p className="aside-note">Good films deserve great conversations. What did this one make you feel?</p></aside></div></section></div>;
+}
+function App() {
+  const [movies,setMovies]=useState(SAMPLE),[category,setCategory]=useState("trending"),[genre,setGenre]=useState("all"),[query,setQuery]=useState("");
+  const [searchOpen,setSearchOpen]=useState(false),[selected,setSelected]=useState(null),[tab,setTab]=useState("discover"),[sort,setSort]=useState("popular");
+  const [auth,setAuth]=useState(""),[user,setUser]=useState(()=>{try{return JSON.parse(localStorage.getItem("cinescope_user")||"null");}catch{return null;}});
+  const [saved,setSaved]=useState(()=>{try{return JSON.parse(localStorage.getItem("cinescope_watchlist")||"[]");}catch{return [];}});
+  const [watchlist,setWatchlist]=useState([]),[recs,setRecs]=useState([]),[status,setStatus]=useState({db:false,tmdb:false});
+  const [loading,setLoading]=useState(false),[notice,setNotice]=useState(""),[mobile,setMobile]=useState(false),[profile,setProfile]=useState(false);
+  const [preferences,setPreferences]=useState(false),[selectedGenres,setSelectedGenres]=useState([]);
 
-export default App
+  useEffect(()=>{api("health").then(d=>setStatus({db:d.databaseConfigured,tmdb:d.movieCatalogueConfigured})).catch(()=>{});if(localStorage.getItem("cinescope_token"))api("me").then(d=>setUser(d.user)).catch(()=>{localStorage.removeItem("cinescope_token");localStorage.removeItem("cinescope_user");setUser(null);});},[]);
+  async function load(cat=category,q="",g="all"){setLoading(true);try{let path="movies?category="+encodeURIComponent(cat);if(q.trim())path+="&query="+encodeURIComponent(q.trim());if(g!=="all")path+="&genre="+g;const d=await api(path);setMovies((d.results||[]).map(normalize));}catch{setMovies(q.trim()?SAMPLE.filter(m=>m.title.toLowerCase().includes(q.toLowerCase())):g!=="all"?SAMPLE.filter(m=>m.genres.includes(GENRES.find(x=>x.id===g)?.label)):SAMPLE);}finally{setLoading(false);}}
+  useEffect(()=>{if(tab!=="watchlist")load(category,"","all");},[category]);
+  useEffect(()=>{if(tab==="watchlist"&&user)api("watchlist").then(d=>setWatchlist(d.items.map(m=>({id:m.movieId,title:m.title,year:String(m.releaseDate||"").slice(0,4),rating:m.voteAverage,genres:[],poster:m.posterPath,backdrop:"",overview:""})))).catch(()=>{});if(tab==="for-you")api("recommendations").then(d=>setRecs((d.results||[]).map(normalize))).catch(()=>setRecs([]));},[tab,user]);
+  useEffect(()=>{localStorage.setItem("cinescope_watchlist",JSON.stringify(saved));},[saved]);
+  const visible=useMemo(()=>{let a=tab==="watchlist"?(user?watchlist:movies.filter(m=>saved.includes(m.id))):tab==="for-you"&&recs.length?recs:movies;if(genre!=="all"&&tab!=="watchlist")a=a.filter(m=>m.genres.includes(GENRES.find(x=>x.id===genre)?.label));if(sort==="rating")return [...a].sort((x,y)=>y.rating-x.rating);if(sort==="title")return [...a].sort((x,y)=>x.title.localeCompare(y.title));return a;},[tab,watchlist,user,movies,saved,recs,genre,sort]);
+  async function toggleSave(m){const was=saved.includes(m.id);const next=was?saved.filter(i=>i!==m.id):[...saved,m.id];setSaved(next);if(!user){message(was?"Removed from saved films.":"Saved on this device. Sign in to sync your watchlist.");return;}try{if(was)await api("watchlist/"+m.id,{method:"DELETE"});else await api("watchlist",{method:"POST",body:JSON.stringify({movieId:m.id,title:m.title,posterPath:m.poster,releaseDate:m.year,voteAverage:m.rating})});setWatchlist(old=>was?old.filter(x=>x.id!==m.id):[{...m},...old]);message(was?"Removed from your watchlist.":"Added to your watchlist.");}catch(e){setSaved(saved);message(e.message);}}
+  function message(t){setNotice(t);setTimeout(()=>setNotice(""),3500);}
+  function authSuccess(d){localStorage.setItem("cinescope_token",d.token);localStorage.setItem("cinescope_user",JSON.stringify(d.user));setUser(d.user);message("Welcome "+d.user.username+". You're signed in.");}
+  function logout(){localStorage.removeItem("cinescope_token");localStorage.removeItem("cinescope_user");setUser(null);setWatchlist([]);setProfile(false);message("You have been signed out.");}
+  async function search(e){e?.preventDefault();setTab("discover");setCategory("trending");await load("trending",query,"all");setSearchOpen(false);}
+  async function savePrefs(){try{await api("me",{method:"PUT",body:JSON.stringify({genres:selectedGenres})});setPreferences(false);setTab("for-you");}catch(e){message(e.message);}}
+  const hero=SAMPLE[1];const pageTitle=tab==="watchlist"?"Your watchlist":tab==="for-you"?"Picked for your taste":category==="top_rated"?"The highest rated":category==="upcoming"?"Coming soon":category==="popular"?"Popular right now":"Stories worth staying in for";
+
+  return <div className="app-shell">
+    <header className="topbar"><a href="#home" className="brand" onClick={()=>{setTab("discover");setCategory("trending");}}><span className="brand-mark"><Icon name="film" size={20}/></span><span>cine<span>scope</span></span><i>®</i></a>
+      <nav className={"main-nav "+(mobile?"nav-open":"")}><button className={tab==="discover"?"nav-active":""} onClick={()=>{setTab("discover");setCategory("trending");setMobile(false);}}>Discover</button><button className={tab==="for-you"?"nav-active":""} onClick={()=>{setTab("for-you");setMobile(false);}}>For you <span className="nav-spark">✦</span></button><button className={tab==="watchlist"?"nav-active":""} onClick={()=>{setTab("watchlist");setMobile(false);}}><Icon name="bookmark" size={15}/> Watchlist</button></nav>
+      <div className="top-actions"><button className={"icon-button "+(searchOpen?"selected":"")} onClick={()=>setSearchOpen(!searchOpen)} aria-label="Search"><Icon name="search"/></button>{user?<div className="profile-wrap"><button className="profile-button" onClick={()=>setProfile(!profile)}><span className="avatar">{user.username.slice(0,1).toUpperCase()}</span><span>{user.username}</span></button>{profile&&<div className="profile-menu"><button onClick={()=>{setPreferences(true);setProfile(false);}}><Icon name="settings" size={15}/> Taste preferences</button><button onClick={logout}>Sign out</button></div>}</div>:<button className="button button-small button-outline" onClick={()=>setAuth("login")}>Sign in <Icon name="arrow" size={14}/></button>}<button className="icon-button mobile-toggle" onClick={()=>setMobile(!mobile)} aria-label="Toggle navigation"><Icon name={mobile?"close":"menu"}/></button></div>
+    </header>
+    {searchOpen&&<form className="search-bar" onSubmit={search}><Icon name="search"/><input autoFocus value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search films, genres, moods…"/><button type="button" className="search-clear" onClick={()=>{setQuery("");load("trending","","all");}}>Clear</button><button className="button button-primary button-small">Search</button></form>}
+    {tab==="discover"&&<section className="hero-section" style={{backgroundImage:"linear-gradient(90deg,#0e0f13 0%,rgba(14,15,19,.94) 30%,rgba(14,15,19,.45) 75%,rgba(14,15,19,.35)),linear-gradient(0deg,#0e0f13 0%,transparent 35%),url('"+backdrop(hero.backdrop)+"')"}}><div className="hero-content"><div className="hero-kicker"><span className="live-dot"/> YOUR NEXT FAVORITE FILM STARTS HERE</div><h1>Don't just<br/>watch. <em>Feel.</em></h1><p className="hero-copy">A better way to find your next obsession. Discover films, hear what people really think, and keep your own cinema journal.</p><div className="hero-buttons"><button className="button button-primary" onClick={()=>document.getElementById("catalogue")?.scrollIntoView({behavior:"smooth"})}>Explore films <Icon name="arrow" size={16}/></button><button className="button button-ghost" onClick={()=>setSelected(hero)}><Icon name="play" size={15}/> Explore the spotlight</button></div><div className="hero-footnote"><span><Icon name="star" size={13}/> Curated picks</span><span><Icon name="heart" size={13}/> Community reviews</span><span><Icon name="spark" size={13}/> Made for movie people</span></div></div><div className="hero-side-note"><span>01 / 04</span><span className="side-line"/><span>THE ART OF WATCHING</span></div></section>}
+    {tab==="discover"&&<section className="spotlight-strip"><div className="spotlight-label"><span className="eyebrow">IN THE SPOTLIGHT</span><strong>A little more than a movie night.</strong></div><button className="spotlight-item" onClick={()=>setSelected(SAMPLE[2])}><span className="spotlight-number">01</span><span><strong>Mind-bending stories</strong><small>Films that stay with you</small></span><Icon name="arrow" size={16}/></button><button className="spotlight-item" onClick={()=>setSelected(SAMPLE[4])}><span className="spotlight-number">02</span><span><strong>Talk-worthy cinema</strong><small>Start with a great review</small></span><Icon name="arrow" size={16}/></button><button className="spotlight-item" onClick={()=>setTab("for-you")}><span className="spotlight-number">03</span><span><strong>Your next favourite</strong><small>Find your kind of film</small></span><Icon name="arrow" size={16}/></button></section>}
+    <main className="catalogue" id="catalogue"><div className="catalogue-top"><div><span className="eyebrow">{tab==="watchlist"?"YOUR PERSONAL COLLECTION":tab==="for-you"?"A LITTLE CINEMA SERENDIPITY":"FIND YOUR NEXT FILM"}</span><h2>{pageTitle}<span className="heading-period">.</span></h2><p className="catalogue-sub">{tab==="watchlist"?"All the stories you want to come back to.":tab==="for-you"?"A collection shaped around what you love watching.":"Handpicked favourites, hidden gems and everything in between."}</p></div><div className="catalogue-controls"><label className="sort-select"><Icon name="filter" size={15}/><select value={sort} onChange={e=>setSort(e.target.value)}><option value="popular">Most popular</option><option value="rating">Top rated</option><option value="title">A — Z</option></select></label>{tab==="for-you"&&<button className="button button-outline button-small" onClick={()=>user?setPreferences(true):setAuth("login")}>Tune my taste <Icon name="settings" size={14}/></button>}</div></div>
+      {tab==="discover"&&<div className="category-tabs">{[["trending","Trending"],["popular","Popular"],["top_rated","Top rated"],["upcoming","Upcoming"]].map(([v,l])=><button key={v} className={category===v?"category-active":""} onClick={()=>{setCategory(v);setGenre("all");}}>{l}</button>)}<span className="category-divider"/><label className="genre-select"><span>Genre</span><select value={genre} onChange={e=>setGenre(e.target.value)}>{GENRES.map(g=><option key={g.id} value={g.id}>{g.label}</option>)}</select></label></div>}
+      <div className="results-row"><span>{loading?"Finding films…":visible.length+" "+(visible.length===1?"film":"films")+" to explore"}</span><span className="results-right"><span className="results-dot"/> Updated for curious minds</span></div>
+      {visible.length?<div className="movie-grid">{visible.map(m=><MovieCard key={m.id} movie={m} onOpen={setSelected} saved={saved.includes(m.id)} onSave={toggleSave}/>)}</div>:<div className="empty-state"><span className="empty-icon"><Icon name={tab==="watchlist"?"bookmark":"film"} size={25}/></span><h3>{tab==="watchlist"?"Your watchlist is a blank canvas.":"No films found just yet."}</h3><p>{tab==="watchlist"?"Save films that catch your eye. They'll be waiting here for your next movie night.":"Try another genre or search for a different title."}</p>{tab==="watchlist"&&<button className="button button-primary" onClick={()=>{setTab("discover");setCategory("trending");}}>Discover films <Icon name="arrow" size={15}/></button>}</div>}
+    </main>
+    <section className="newsletter-band"><div className="newsletter-icon"><Icon name="spark" size={23}/></div><div><span className="eyebrow">A GOOD FILM IS BETTER SHARED</span><h2>Every opinion deserves a <em>screen.</em></h2><p>Rate what you watch. Find people who feel the same. Discover what you've been missing.</p></div><button className="button button-outline" onClick={()=>user?setPreferences(true):setAuth("register")}>{user?"Set your taste":"Join the community"} <Icon name="arrow" size={15}/></button></section>
+    <footer className="footer"><a href="#home" className="brand"><span className="brand-mark"><Icon name="film" size={18}/></span><span>cine<span>scope</span></span><i>®</i></a><p>For the love of stories, and the people who watch them.</p><div className="footer-right"><span className={status.db?"connected":""}><i/> {status.db?"Database connected":"Demo mode"}</span><span>© 2026 CineScope</span><a href="https://www.themoviedb.org/" target="_blank" rel="noreferrer">Movie data by TMDB</a></div></footer>
+    {notice&&<div className="toast"><Icon name="check" size={16}/>{notice}</div>}
+    {selected&&<MovieModal movie={selected} onClose={()=>setSelected(null)} onSave={toggleSave} saved={saved.includes(selected.id)} user={user} onAuth={()=>{setSelected(null);setAuth("login");}}/>}
+    {auth&&<AuthModal mode={auth} onClose={()=>setAuth("")} onMode={setAuth} onSuccess={authSuccess}/>}
+    {preferences&&<div className="modal-backdrop" onMouseDown={e=>e.target===e.currentTarget&&setPreferences(false)}><section className="preferences-modal" role="dialog" aria-modal="true"><button className="modal-close" onClick={()=>setPreferences(false)}><Icon name="close"/></button><span className="eyebrow">LET'S GET PERSONAL</span><h2>What do you love watching?</h2><p className="muted">Pick a few genres. We'll use them to shape your recommendations.</p><div className="preference-grid">{Object.entries(PREFS).map(([name,id])=><button key={id} className={selectedGenres.includes(id)?"preference-selected":""} onClick={()=>setSelectedGenres(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id].slice(0,12))}>{name}{selectedGenres.includes(id)&&<Icon name="check" size={14}/>}</button>)}</div><button className="button button-primary button-full" onClick={savePrefs}>Save my taste <Icon name="arrow" size={15}/></button></section></div>}
+  </div>;
+}
+export default App;
