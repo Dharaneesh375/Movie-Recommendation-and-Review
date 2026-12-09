@@ -57,7 +57,7 @@ function Icon({name,size=18}) {
   };
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{p[name] || p.film}</svg>;
 }
-const poster = (path,width="w500") => path ? (/^https?:\\/\\//i.test(path) ? path : BASE + width + path) : "";
+const poster = (path,width="w500") => path ? (path.startsWith("http://") || path.startsWith("https://") ? path : BASE + width + path) : "";
 const backdrop = (path) => path ? BASE + "original" + path : "";
 const GENRE_NAMES = {28:"Action",12:"Adventure",16:"Animation",35:"Comedy",80:"Crime",18:"Drama",14:"Fantasy",27:"Horror",10749:"Romance",878:"Sci-Fi",53:"Thriller",36:"History",10751:"Family"};
 function normalize(m) { const genres = (m.genres||[]).map(g=>typeof g==="string"?g:g.name).filter(Boolean); if(!genres.length) (m.genre_ids||[]).forEach(id=>{if(GENRE_NAMES[id])genres.push(GENRE_NAMES[id]);}); return {id:m.id,title:m.title||m.name||"Untitled",year:String(m.release_date||"").slice(0,4),rating:Number(m.vote_average||0),genres,runtime:m.runtime?Math.floor(m.runtime/60)+"h "+(m.runtime%60)+"m":"",poster:m.poster_path,backdrop:m.backdrop_path,overview:m.overview||"No synopsis is available yet.",demoOnly:Boolean(m.demoOnly)}; }

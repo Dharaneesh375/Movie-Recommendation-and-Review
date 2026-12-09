@@ -268,7 +268,7 @@ async function handle(req, res) {
       const item = {
         movieId,
         title,
-        posterPath: cleanText(body.posterPath, 200),
+        posterPath: cleanText(body.posterPath, 600),
         releaseDate: cleanText(body.releaseDate, 20),
         voteAverage: Number(body.voteAverage) || 0,
         addedAt: new Date(),
