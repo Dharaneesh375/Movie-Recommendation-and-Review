@@ -111,20 +111,32 @@ async function handle(req, res) {
     if (query) {
       path = "/search/movie";
       params.query = query;
+      const requestedRegion = url.searchParams.get("region");
+      if (category === "tamil") params.region = requestedRegion || "IN";
     } else if (category === "popular") {
       path = "/movie/popular";
     } else if (category === "top_rated") {
       path = "/movie/top_rated";
     } else if (category === "upcoming") {
       path = "/movie/upcoming";
-    } else if (category === "discover") {
+    } else if (category === "discover" || category === "tamil") {
       path = "/discover/movie";
-      params.sort_by = url.searchParams.get("sort") || "popularity.desc";
+      params.sort_by = url.searchParams.get("sort") || (category === "tamil" ? "popularity.desc" : "popularity.desc");
       params.with_genres = url.searchParams.get("genre") || undefined;
       params.primary_release_year = url.searchParams.get("year") || undefined;
+      params.with_original_language = url.searchParams.get("with_original_language") || (category === "tamil" ? "ta" : undefined);
+      params.region = url.searchParams.get("region") || (category === "tamil" ? "IN" : undefined);
+    } else {
+      params.region = url.searchParams.get("region") || undefined;
+      params.with_original_language = url.searchParams.get("with_original_language") || undefined;
     }
 
     const data = await getTmdb(path, params);
+    if (category === "tamil" && query && Array.isArray(data.results)) {
+      data.results = data.results.filter((movie) => movie.original_language === "ta");
+      data.total_results = data.results.length;
+      data.total_pages = data.results.length ? 1 : 0;
+    }
     reply(res, 200, data);
     return;
   }
