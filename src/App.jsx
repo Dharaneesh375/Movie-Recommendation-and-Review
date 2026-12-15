@@ -63,9 +63,26 @@ const GENRE_NAMES = {28:"Action",12:"Adventure",16:"Animation",35:"Comedy",80:"C
 function normalize(m) { const genres = (m.genres||[]).map(g=>typeof g==="string"?g:g.name).filter(Boolean); if(!genres.length) (m.genre_ids||[]).forEach(id=>{if(GENRE_NAMES[id])genres.push(GENRE_NAMES[id]);}); return {id:m.id,title:m.title||m.name||"Untitled",year:String(m.release_date||"").slice(0,4),rating:Number(m.vote_average||0),genres,runtime:m.runtime?Math.floor(m.runtime/60)+"h "+(m.runtime%60)+"m":"",poster:m.poster_path,backdrop:m.backdrop_path,overview:m.overview||"No synopsis is available yet.",demoOnly:Boolean(m.demoOnly)}; }
 async function api(path,options={}) {
   const token=localStorage.getItem("cinescope_token");
-  const response=await fetch("/api/"+path.replace(/^\/+/,""),{...options,headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{}),...(options.headers||{})}});
+  let response;
+  try {
+    response=await fetch("/api/"+path.replace(/^\\/+/, ""),{
+      ...options,
+      headers:{
+        "Content-Type":"application/json",
+        ...(token?{Authorization:"Bearer "+token}:{}),
+        ...(options.headers||{})
+      }
+    });
+  } catch {
+    throw new Error("Cannot reach CineScope's API. Check your connection and try again.");
+  }
+  const contentType=response.headers.get("content-type")||"";
+  if(!contentType.includes("application/json")) {
+    if(!response.ok) throw new Error("The server could not handle this request (HTTP "+response.status+").");
+    throw new Error("The server returned a web page instead of API data. Please refresh the site and try again.");
+  }
   const data=await response.json().catch(()=>({}));
-  if(!response.ok) throw new Error(data.error||"Request failed.");
+  if(!response.ok) throw new Error(data.error||("Request failed (HTTP "+response.status+")."));
   return data;
 }
 function MovieCard({movie,onOpen,saved,onSave}) {

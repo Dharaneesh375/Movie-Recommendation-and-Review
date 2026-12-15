@@ -1,6 +1,6 @@
 import express from "express";
 import { createServer as createViteServer } from "vite";
-import apiHandler from "../api/[...path].js";
+import apiHandler from "../lib/api-handler.js";
 
 const app = express();
 app.disable("x-powered-by");

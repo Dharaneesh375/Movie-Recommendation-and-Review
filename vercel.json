@@ -1,9 +1,11 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "version": 2,
   "functions": {
-    "api/[...path].js": { "maxDuration": 10 }
+    "api/router.js": { "maxDuration": 10 }
   },
   "rewrites": [
+    { "source": "/api/:path*", "destination": "/api/router?__path=:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
