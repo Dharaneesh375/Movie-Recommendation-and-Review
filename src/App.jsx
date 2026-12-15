@@ -65,7 +65,7 @@ async function api(path,options={}) {
   const token=localStorage.getItem("cinescope_token");
   let response;
   try {
-    response=await fetch("/api/"+path.replace(/^\\/+/, ""),{
+    response=await fetch("/api/"+path.split("/").filter(Boolean).join("/"),{
       ...options,
       headers:{
         "Content-Type":"application/json",
